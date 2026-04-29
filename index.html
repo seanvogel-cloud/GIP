@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Quiz — Eastwood, Capítulo 6</title>
+<style>
+  :root{
+    --ink:#1F2A40;
+    --ink-2:#2C3A55;
+    --cream:#F4ECD8;
+    --paper:#FBF6E9;
+    --terr:#B85042;
+    --gold:#C9A961;
+    --sage:#7C8C7A;
+    --muted:#6B7280;
+    --text:#2C2C2C;
+    --green:#3F7D5A;
+    --red:#A83A3A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Calibri,'Segoe UI',sans-serif;
+    background:var(--paper);
+    color:var(--text);
+    line-height:1.55;
+    padding:40px 20px 80px;
+    min-height:100vh;
+  }
+  .wrap{max-width:820px;margin:0 auto}
+  .topbar{
+    height:6px;background:var(--terr);
+    margin:-40px -20px 0 -20px;
+  }
+  header{
+    margin:48px 0 24px;
+    border-bottom:1px solid #E5DCC3;
+    padding-bottom:24px;
+  }
+  .eyebrow{
+    color:var(--terr);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:5px;
+    text-transform:uppercase;
+    margin-bottom:14px;
+  }
+  h1{
+    font-family:Georgia,serif;
+    font-weight:700;
+    font-size:42px;
+    color:var(--ink);
+    margin:0 0 8px;
+    line-height:1.15;
+  }
+  .sub{
+    font-family:Georgia,serif;
+    font-style:italic;
+    color:var(--muted);
+    font-size:18px;
+  }
+  .gold-line{width:48px;height:4px;background:var(--gold);margin:18px 0 0}
+
+  .progress-wrap{
+    display:flex;align-items:center;gap:12px;
+    margin:32px 0 20px;
+    color:var(--muted);
+    font-size:13px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    font-weight:700;
+  }
+  .progress{
+    flex:1;height:4px;background:#E5DCC3;border-radius:2px;overflow:hidden;
+  }
+  .progress span{
+    display:block;height:100%;background:var(--terr);width:0;transition:width .35s ease;
+  }
+
+  .card{
+    background:#fff;
+    border:1px solid #E5DCC3;
+    border-left:6px solid var(--terr);
+    padding:28px 32px;
+    margin-bottom:18px;
+    box-shadow:0 1px 0 rgba(0,0,0,.02);
+  }
+  .qnum{
+    color:var(--terr);
+    font-weight:700;
+    letter-spacing:4px;
+    font-size:11px;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .qtext{
+    font-family:Georgia,serif;
+    font-size:21px;
+    color:var(--ink);
+    margin:0 0 22px;
+    line-height:1.4;
+  }
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    display:flex;
+    gap:14px;
+    padding:14px 18px;
+    border:1px solid #E5DCC3;
+    background:var(--paper);
+    cursor:pointer;
+    transition:all .15s ease;
+    align-items:flex-start;
+    font-size:15px;
+    color:var(--text);
+    line-height:1.45;
+  }
+  .opt:hover{border-color:var(--gold);background:#fff}
+  .opt .letter{
+    font-family:Georgia,serif;
+    font-weight:700;
+    color:var(--terr);
+    width:22px;flex:none;
+    font-size:16px;
+  }
+  .opt.selected{
+    border-color:var(--ink);
+    background:#fff;
+    box-shadow:0 0 0 2px var(--ink) inset;
+  }
+  .opt.correct{
+    border-color:var(--green);
+    background:#EAF3EE;
+  }
+  .opt.correct .letter{color:var(--green)}
+  .opt.wrong{
+    border-color:var(--red);
+    background:#FBECEC;
+  }
+  .opt.wrong .letter{color:var(--red)}
+  .opt.disabled{cursor:default}
+
+  .feedback{
+    margin-top:18px;
+    padding:14px 18px;
+    background:var(--cream);
+    border-left:4px solid var(--gold);
+    font-family:Georgia,serif;
+    font-style:italic;
+    font-size:14.5px;
+    color:var(--ink);
+    display:none;
+  }
+  .feedback.show{display:block}
+  .feedback strong{
+    font-style:normal;
+    color:var(--terr);
+    letter-spacing:3px;
+    font-size:11px;
+    display:block;
+    text-transform:uppercase;
+    margin-bottom:4px;
+    font-family:Calibri,sans-serif;
+  }
+
+  .actions{
+    display:flex;justify-content:flex-end;gap:12px;margin-top:32px;
+  }
+  button{
+    font-family:Calibri,sans-serif;
+    border:none;
+    padding:14px 26px;
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .btn-primary{
+    background:var(--ink);
+    color:var(--cream);
+  }
+  .btn-primary:hover{background:var(--terr)}
+  .btn-primary:disabled{
+    background:#C5C0B5;color:#fff;cursor:not-allowed;
+  }
+  .btn-ghost{
+    background:transparent;color:var(--muted);border:1px solid #E5DCC3;
+  }
+  .btn-ghost:hover{color:var(--ink);border-color:var(--ink)}
+
+  .result{
+    background:var(--ink);
+    color:var(--cream);
+    padding:48px 40px;
+    text-align:center;
+    margin-top:24px;
+    display:none;
+  }
+  .result.show{display:block}
+  .result .score-num{
+    font-family:Georgia,serif;
+    font-size:88px;
+    font-weight:700;
+    color:var(--gold);
+    line-height:1;
+    margin:8px 0;
+  }
+  .result .score-of{
+    font-size:18px;color:var(--sage);font-style:italic;font-family:Georgia,serif;
+  }
+  .result h2{
+    font-family:Georgia,serif;
+    font-size:28px;
+    margin:18px 0 10px;
+    color:var(--cream);
+  }
+  .result p{color:var(--sage);max-width:540px;margin:0 auto 24px}
+
+  footer{
+    margin-top:48px;
+    padding-top:18px;
+    border-top:1px solid #E5DCC3;
+    color:var(--muted);
+    font-size:12px;
+    text-align:center;
+    font-style:italic;
+    font-family:Georgia,serif;
+  }
+
+  @media (max-width:600px){
+    h1{font-size:30px}
+    .qtext{font-size:18px}
+    .card{padding:22px}
+  }
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Quiz · 5 Questões</div>
+    <h1>Um domínio contestado</h1>
+    <div class="sub">Eastwood (2016) · Capítulo 6 — A natureza dos arquivos</div>
+    <div class="gold-line"></div>
+  </header>
+
+  <div class="progress-wrap">
+    <span id="qLabel">Questão 1 de 5</span>
+    <div class="progress"><span id="bar"></span></div>
+    <span id="scoreLabel">0 acertos</span>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="actions">
+    <button id="resetBtn" class="btn-ghost" onclick="reset()">Reiniciar</button>
+    <button id="nextBtn" class="btn-primary" disabled>Próxima questão</button>
+  </div>
+
+  <div id="result" class="result">
+    <div class="eyebrow" style="color:var(--gold)">Resultado</div>
+    <div class="score-num" id="finalScore">0</div>
+    <div class="score-of">de 5 acertos</div>
+    <h2 id="finalTitle">Bom trabalho!</h2>
+    <p id="finalMsg"></p>
+    <button class="btn-primary" onclick="reset()" style="background:var(--terr);color:var(--cream)">Tentar de novo</button>
+  </div>
+
+  <footer>Eastwood, T. (2016). Capítulo 6 — Um domínio contestado.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "Segundo o manual holandês (1898), uma coleção de arquivo é caracterizada como:",
+    opts: [
+      "Um conjunto temático de documentos selecionados pelo arquivista",
+      "Um todo orgânico, um organismo vivo, que cresce e se transforma",
+      "Uma reunião artificial de fontes diversas com fins históricos",
+      "Um repositório passivo de dados administrativos"
+    ],
+    correct: 1,
+    explain: "O manual holandês de Feith, Fruin e Muller descreve a coleção de arquivo como “um todo orgânico, um organismo vivo, que cresce, toma forma e passa por transformações em consonância com leis fixas”. Essa é a metáfora orgânica que organiza toda a tradição."
+  },
+  {
+    q: "As três qualidades que formam o núcleo do conceito orgânico tradicional dos arquivos são:",
+    opts: [
+      "Autenticidade, imparcialidade e proveniência",
+      "Originalidade, completude e antiguidade",
+      "Naturalidade, interconectividade e unicidade",
+      "Pertinência, relevância e utilidade"
+    ],
+    correct: 2,
+    explain: "Naturalidade (os arquivos surgem das atividades de seu produtor), interconectividade (cada documento se relaciona com os demais por vínculos orgânicos) e unicidade (o lugar de cada documento é determinado por suas relações). Autenticidade e imparcialidade são qualidades adicionais discutidas por Jenkinson."
+  },
+  {
+    q: "No exemplo de Schellenberg sobre o mapa em meio aos arquivos de uma expedição, o que ocorre quando ele é retirado dali e colocado em uma coleção temática de mapas?",
+    opts: [
+      "Ganha valor histórico adicional",
+      "Mantém integralmente seu interesse documental",
+      "Perde grande parte de seu interesse",
+      "Adquire nova função como prova jurídica"
+    ],
+    correct: 2,
+    explain: "Esse exemplo, citado por Duchein a partir de Schellenberg, ilustra o princípio da unicidade: o significado do documento depende de sua posição numa teia relacional. Fora dessa teia, o mapa “perde grande parte de seu interesse”."
+  },
+  {
+    q: "Para Hilary Jenkinson, a “imparcialidade” dos arquivos significa que eles:",
+    opts: [
+      "Foram criados objetivamente, sem nenhuma intenção",
+      "São, por sua origem, livres da suspeita de preconceito diante dos interesses com os quais hoje os utilizamos",
+      "Sempre dizem a verdade absoluta sobre o passado",
+      "Foram produzidos por entidades politicamente neutras"
+    ],
+    correct: 1,
+    explain: "É a formulação clássica de Jenkinson. Marc Bloch a refinou: os documentos não são menos sujeitos a erros, mas sua eventual maquinação “não foi planejada especialmente para enganar a posteridade”. Críticos pós-modernos como Harris e Brothman contestaram fortemente essa tese."
+  },
+  {
+    q: "Qual é a principal contribuição dos teóricos australianos (Maclean, Scott, Hurley, Upward) ao pensamento arquivístico?",
+    opts: [
+      "Reforçaram a metáfora orgânica e o conceito tradicional de fundo",
+      "Defenderam que a proveniência é fixa, imutável e necessariamente única",
+      "Demonstraram que séries e entidades produtoras não têm vidas coincidentes — a proveniência é mutável e multifacetada",
+      "Propuseram a centralização total dos arquivos em uma única instituição nacional"
+    ],
+    correct: 2,
+    explain: "Scott (1966) defendeu o abandono do conceito de fundo, mostrando que a vida útil da série e da entidade produtora não coincidem. Daí nasce o records continuum: arquivos como línguas, “sempre em formação”."
+  }
+];
+
+let i = 0, score = 0, locked = false;
+const quiz = document.getElementById('quiz');
+const nextBtn = document.getElementById('nextBtn');
+const bar = document.getElementById('bar');
+const qLabel = document.getElementById('qLabel');
+const scoreLabel = document.getElementById('scoreLabel');
+const result = document.getElementById('result');
+
+function render(){
+  result.classList.remove('show');
+  quiz.style.display = '';
+  document.querySelector('.actions').style.display = '';
+  document.querySelector('.progress-wrap').style.display = '';
+
+  const q = QUESTIONS[i];
+  qLabel.textContent = `Questão ${i+1} de ${QUESTIONS.length}`;
+  scoreLabel.textContent = `${score} acerto${score===1?'':'s'}`;
+  bar.style.width = ((i)/QUESTIONS.length*100) + '%';
+
+  const letters = ['A','B','C','D'];
+  quiz.innerHTML = `
+    <div class="card">
+      <div class="qnum">Questão ${String(i+1).padStart(2,'0')}</div>
+      <p class="qtext">${q.q}</p>
+      <div class="opts">
+        ${q.opts.map((o,k)=>`
+          <div class="opt" data-k="${k}">
+            <span class="letter">${letters[k]}.</span>
+            <span>${o}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="feedback" id="fb"><strong id="fbLabel">Comentário</strong><span id="fbText">${q.explain}</span></div>
+    </div>
+  `;
+  locked = false;
+  nextBtn.disabled = true;
+  nextBtn.textContent = (i === QUESTIONS.length - 1) ? 'Ver resultado' : 'Próxima questão';
+
+  quiz.querySelectorAll('.opt').forEach(el=>{
+    el.addEventListener('click', ()=>choose(parseInt(el.dataset.k)));
+  });
+}
+
+function choose(k){
+  if(locked) return;
+  locked = true;
+  const q = QUESTIONS[i];
+  const opts = quiz.querySelectorAll('.opt');
+  opts.forEach((el,idx)=>{
+    el.classList.add('disabled');
+    if(idx === q.correct) el.classList.add('correct');
+    else if(idx === k) el.classList.add('wrong');
+  });
+  if(k === q.correct){
+    score++;
+    document.getElementById('fbLabel').textContent = 'Correto';
+    document.getElementById('fbLabel').style.color = 'var(--green)';
+  } else {
+    document.getElementById('fbLabel').textContent = 'Incorreto';
+    document.getElementById('fbLabel').style.color = 'var(--red)';
+  }
+  document.getElementById('fb').classList.add('show');
+  scoreLabel.textContent = `${score} acerto${score===1?'':'s'}`;
+  nextBtn.disabled = false;
+  bar.style.width = ((i+1)/QUESTIONS.length*100) + '%';
+}
+
+nextBtn.addEventListener('click', ()=>{
+  if(i < QUESTIONS.length - 1){
+    i++;
+    render();
+  } else {
+    showResult();
+  }
+});
+
+function showResult(){
+  quiz.style.display = 'none';
+  document.querySelector('.actions').style.display = 'none';
+  document.querySelector('.progress-wrap').style.display = 'none';
+  document.getElementById('finalScore').textContent = score;
+  let title, msg;
+  if(score === 5){
+    title = 'Excelente!';
+    msg = 'Você dominou os conceitos centrais do capítulo — da metáfora orgânica ao records continuum.';
+  } else if(score >= 4){
+    title = 'Muito bom!';
+    msg = 'Boa compreensão da tradição arquivística e de sua contestação contemporânea.';
+  } else if(score >= 3){
+    title = 'No caminho certo.';
+    msg = 'Vale revisitar as três qualidades clássicas e a crítica pós-moderna à imparcialidade.';
+  } else if(score >= 1){
+    title = 'Hora de revisar.';
+    msg = 'Recomenda-se voltar ao texto, sobretudo às seções sobre a metáfora orgânica e a mutabilidade dos arquivos.';
+  } else {
+    title = 'Vamos com calma.';
+    msg = 'O capítulo tem muitas camadas — uma releitura cuidadosa fará toda a diferença.';
+  }
+  document.getElementById('finalTitle').textContent = title;
+  document.getElementById('finalMsg').textContent = msg;
+  result.classList.add('show');
+}
+
+function reset(){
+  i = 0; score = 0; locked = false;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
